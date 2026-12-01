@@ -1433,7 +1433,10 @@ ${text}`;
                 
                 while (i < total && batch.length < BATCH_SIZE && batchChars < MAX_CHARS_PER_BATCH) {
                     const paragraph = documentParagraphs[i];
-                    if (paragraph.trim()) {
+                    if (ArchillatorMarkers.isMarkerOnly(paragraph)) {
+                        // Seitenmarke auf eigener Zeile (Format 0.7.0): unverändert übernehmen.
+                        translatedParagraphs[i] = paragraph.trim();
+                    } else if (paragraph.trim()) {
                         batch.push({ index: i, text: paragraph });
                         batchChars += paragraph.length;
                     } else {
