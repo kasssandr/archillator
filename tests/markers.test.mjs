@@ -46,6 +46,7 @@ test("Absatz, der nur eine Seitenmarke ist, erkennt isMarkerOnly (Format 0.7.0)"
   assert.equal(isMarkerOnly("[p. 51]"), true);
   assert.equal(isMarkerOnly("  [p. xiv]  "), true);
   assert.equal(isMarkerOnly("[p. 211]{#p-211}"), true);
+  assert.equal(isMarkerOnly("[^685] [^686] [p. 240]"), true);
   assert.equal(isMarkerOnly("[p. 51] Der Text beginnt hier."), false);
   assert.equal(isMarkerOnly("Text [p. 51]"), false);
   assert.equal(isMarkerOnly("# Kapitel"), false);
