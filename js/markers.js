@@ -39,5 +39,17 @@
     return { text, restored };
   }
 
-  root.ArchillatorMarkers = { restorePageRefs };
+  // Ein Absatz, der nur aus Seitenmarken (mit oder ohne TOC-Anker {#p-51}) und
+  // Notenverweisen besteht. Seit Format 0.7.0 steht eine Marke an einer Absatz-
+  // oder Kapitelgrenze so auf eigener Zeile, davor gegebenenfalls die Ersatzanker
+  // einer Seite ohne eigenen Text ("[^12] [p. 240]"). Es gibt nichts zu
+  // übersetzen; geschickt würde das Modell ihn gern mit dem Nachbarabsatz
+  // verschmelzen.
+  const MARKER_ONLY = /^\s*(?:(?:\[\^\d+\]|\[p\. [^\]\n]+\](?:\{#[^}\n]*\})?)\s*)+$/;
+
+  function isMarkerOnly(paragraph) {
+    return MARKER_ONLY.test(paragraph);
+  }
+
+  root.ArchillatorMarkers = { restorePageRefs, isMarkerOnly };
 })(typeof globalThis !== "undefined" ? globalThis : window);

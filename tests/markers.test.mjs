@@ -40,3 +40,15 @@ test("ohne Marken unverändert", () => {
   const de = "Ein Absatz ohne Seitenmarke, mit S. 12 und [^3].";
   assert.equal(restorePageRefs("Un paragraphe, p. 12 [^3].", de).text, de);
 });
+
+test("Absatz, der nur eine Seitenmarke ist, erkennt isMarkerOnly (Format 0.7.0)", () => {
+  const { isMarkerOnly } = globalThis.ArchillatorMarkers;
+  assert.equal(isMarkerOnly("[p. 51]"), true);
+  assert.equal(isMarkerOnly("  [p. xiv]  "), true);
+  assert.equal(isMarkerOnly("[p. 211]{#p-211}"), true);
+  assert.equal(isMarkerOnly("[^685] [^686] [p. 240]"), true);
+  assert.equal(isMarkerOnly("[p. 51] Der Text beginnt hier."), false);
+  assert.equal(isMarkerOnly("Text [p. 51]"), false);
+  assert.equal(isMarkerOnly("# Kapitel"), false);
+  assert.equal(isMarkerOnly("[region: main]"), false);
+});
