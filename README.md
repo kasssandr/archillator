@@ -12,7 +12,7 @@ A browser-based translation tool for academic texts, designed for researchers an
 - **Checkpoint System:** Automatic progress saving – resume interrupted translations
 - **Batch Processing:** Translates multiple paragraphs per API call for efficiency
 - **Academic Styles:** Choose between scholarly, neutral, simplified, or literal translation styles
-- **Apparatus-Preserving Translation:** The style *Archilles (scholarly, marker-preserving)* translates a document prepared by [Scriptor](https://github.com/kasssandr/archilles-scriptor) and leaves its footnote anchors, page markers, region markers and protected titles exactly where they are (see [Translating a prepared document](#translating-a-prepared-document))
+- **Apparatus-Preserving Translation:** The style *Archilles (scholarly, marker-preserving)* translates a document prepared by [Scriptor](https://github.com/kasssandr/archilles-scriptor) and leaves its footnote anchors, page markers, region markers and protected titles exactly where they are. It reads the document's briefing, says in the metadata block that the text is a translation, and checks every paragraph against its source afterwards (see [Translating a prepared document](#translating-a-prepared-document))
 - **PDF Text Cleaning:** Automatically fixes line breaks and hyphenation and detects paragraphs when you paste text copied from a PDF
 - **Proofread without Style Changes:** Fix spelling and grammar without unwanted "improvements" (unlike DeepL Write)
 
@@ -110,12 +110,19 @@ The style **Archilles (scholarly, marker-preserving)** is made for these documen
 
 **Workflow:**
 
-1. In Scriptor, write the translation profile: `scriptor translate-prep book.md --out book.translate.md`. It wraps what is provably bibliographic (URLs, quoted work titles in footnotes) in `<dnt>…</dnt>`.
-2. In Archillator, open **Document mode** and upload `book.translate.md`.
-3. Choose the style **Archilles (scholarly, marker-preserving)** and the target language, then translate.
-4. Download. Markdown in gives Markdown out.
+1. In Scriptor, write the translation profile: `scriptor translate-prep book.md --out book.translate.md`. It wraps what is provably bibliographic (URLs, quoted work titles in footnotes) in `<dnt>…</dnt>` and writes a briefing beside it, `book.translate.briefing.txt`.
+2. In Archillator, open **Document mode** and drop both files together.
+3. A prepared document gets the style **Archilles (scholarly, marker-preserving)** on its own. Check the target language, then translate.
+4. Read the check that follows the run (below).
+5. Download. Markdown in gives Markdown out.
 
-You do not need the briefing file that `translate-prep` writes next to the profile. The style contains its rules. The briefing is for translating the same file somewhere else, in a chat or another tool.
+**The briefing** goes into every request, after the style's rules. Scriptor's own briefing repeats rules the style already has. A briefing from [Translatio](#translatio-the-workshop-around-the-same-format) adds what the style cannot know: the form each name takes in the target language, how passages in a third language are treated, and further instructions of your own. It also names the target language, and Archillator sets it. The style's rules take precedence: a briefing that tells the model to remove the `<dnt>` tags is overruled, because the tags are needed for the check and are removed on download anyway. You can also load a briefing on its own, or paste and edit one under **Briefing**.
+
+**The metadata block** at the top of a prepared document (`---` … `---`) is never sent to the model. On download it says what the text has become, in the fields Scriptor's colophon reads: `title` (the translation's first heading), `original_title`, `language`, `original_language`, and `translated_with: "Archillator, <model>"`. A PDF or EPUB that Scriptor sets from the translation therefore says that it is a translation made with the help of AI, and from which language.
+
+#### Translatio, the workshop around the same format
+
+For a whole volume there is [Translatio](https://github.com/kasssandr/archilles-translatio), a translation workshop on your own machine. It checks the master against the page images, decides before the translation how passages in a third language and names are to be treated, checks every paragraph after it and sets the result as a PDF, EPUB or Word file. Both tools read the same source text and the same briefing. In Translatio, **Translate in the Archillator…** gives you both files; the translation you download here goes back into Translatio, which checks it as if it had made it, and sets it.
 
 **What stays exactly as it is:**
 
@@ -128,7 +135,7 @@ You do not need the briefing file that `translate-prep` writes next to the profi
 | `<dnt>…</dnt>` | Do not translate: titles, sigla, foreign terms | Tags kept and the text between them reproduced verbatim |
 | `#`, `##` | Headings | Hashes kept, heading text translated |
 | `_…_` | Emphasis | Underscores kept, the text inside translated |
-| `---` block at the top | The document's metadata block | Untouched |
+| `---` block at the top | The document's metadata block | Not sent to the model; on download it says that the text is a translation |
 
 Work titles, proper names and bibliographic references are left verbatim even where they carry no tag, above all inside footnotes. The rule the model is given: when in doubt, do not translate, because bibliographic precision outranks completeness.
 
@@ -140,11 +147,15 @@ Work titles, proper names and bibliographic references are left verbatim even wh
 - If a batch comes back with the wrong number of paragraphs, its paragraphs are translated again one by one instead of being assigned by guess.
 - Overload, rate limits and network failures are waited out and retried, with pauses growing from 10 seconds to 5 minutes. A limit that waiting cannot lift (no credit, a daily cap) stops the run at once.
 
-**What to check after a run.** The markers make a translation checkable, so check it:
+**The check after a run.** The markers make a translation checkable, and Archillator checks every paragraph against its source, with the same checks as Translatio:
 
-- Search the output for `[ERROR` and `[CONTENT FILTER`. A paragraph that failed for good is left in the source language under such a line.
-- The footnote references of the translation should be the same set as in the source, and each definition should appear once.
-- The sequence of `[p. …]` markers should be identical to the source's.
+- the footnote references are the source's, none lost and none added;
+- the page markers `[p. …]` stand in the same order;
+- a footnote definition stays the source's;
+- every passage the source protects with `<dnt>` stands word for word;
+- no paragraph failed (`[ERROR …]`, `[CONTENT FILTER …]`: such a paragraph is left in the source language) or is still untranslated.
+
+The findings are listed by paragraph under the progress log, and **Download the report** saves them as a text file. A finding is a place to look at, not an error in itself: a model may rightly move a note reference to the end of a reordered sentence.
 
 **What you get.** A translation in which a citation still resolves: page 51 of the translation is page 51 of the printed book, and note 12 is note 12. The wording belongs to the source; page, occurrence and note number survive.
 
@@ -421,7 +432,7 @@ $env:OLLAMA_ORIGINS="*"; ollama serve
 ## Technical Details
 
 - Pure client-side JavaScript – no server required
-- **Layout:** `index.html` (UI + translation logic) + `js/docx-bridge.js` (DOCX in/out via ZIP clone) + `js/paragraphs.js` (paragraph detection for PDF text, ported from Scriptor)
+- **Layout:** `index.html` (UI + translation logic) + `js/docx-bridge.js` (DOCX in/out via ZIP clone) + `js/paragraphs.js` (paragraph detection for PDF text, ported from Scriptor) + `js/markers.js` (page markers after translation) + `js/prepared.js` (metadata block and briefing of a prepared document) + `js/checks.js` (the check after a run)
 - **JSZip** for DOCX and EPUB as ZIP archives
 - DOCX export keeps the original package structure (styles, footnotes, headings) where possible
 - All processing happens in your browser
@@ -461,20 +472,24 @@ MIT License – free for personal and commercial use.
 | `index.html` | Web UI and translation orchestration |
 | `js/docx-bridge.js` | Academic DOCX round-trip |
 | `js/paragraphs.js` | Paragraph detection for pasted PDF text |
-| `tests/` | Automated tests (bridge and paragraph detection) |
+| `js/markers.js` | Page markers the model invented become page references again |
+| `js/prepared.js` | A prepared document's metadata block and briefing |
+| `js/checks.js` | The check after a run, paragraph by paragraph |
+| `tests/` | Automated tests (`cd tests && npm test`) |
 | `scripts/` | Helpers (briefing check; optional desktop tool) |
 | `archive/` | Retired designs — not shipped as the product |
 | `docs/STRUCTURE.md` | Product decisions and layout |
 
-Website sync copies `index.html` and the two files in `js/` to archilles.org. Edit only in **this** repo.
+Website sync copies `index.html` and every file in `js/` to archilles.org. Edit only in **this** repo.
 
 ## Contributing
 
-Scriptor prepares, Archilles retrieves, Archillator translates — three tools,
-one path: from the printed apparatus to a citable answer, in any language, on
-your own machine. Scriptor and Archillator stand alone. Archilles installs
-Scriptor as a library, because it reads prepared documents through Scriptor's
-own reader instead of keeping a copy of the format. All three
+Scriptor prepares, Archilles retrieves, Archillator and Translatio translate —
+four tools, one path: from the printed apparatus to a citable answer, in any
+language, on your own machine. Scriptor and Archillator stand alone. Archilles
+installs Scriptor as a library, because it reads prepared documents through
+Scriptor's own reader instead of keeping a copy of the format; Translatio
+installs it too and runs it at every step. All four
 are developed under one fixed charter: **local-first, source-true, the scholar
 as the acting subject**. Contributions are welcome within that charter; beyond
 it, the license invites forks.
