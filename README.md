@@ -110,7 +110,7 @@ The style **Archilles (scholarly, marker-preserving)** is made for these documen
 
 **Workflow:**
 
-1. In Scriptor, write the translation profile: `scriptor translate-prep book.md --out book.translate.md`. It wraps what is provably bibliographic (URLs, quoted work titles in footnotes) in `<dnt>…</dnt>` and writes a briefing beside it, `book.translate.briefing.txt`.
+1. In Scriptor, write the source text: `scriptor translate-prep book.md --out book.translate.md`. It wraps what is provably bibliographic (URLs, quoted work titles in footnotes) in `<dnt>…</dnt>` and writes a briefing beside it, `book.translate.briefing.txt`.
 2. In Archillator, open **Document mode** and drop both files together.
 3. A prepared document gets the style **Archilles (scholarly, marker-preserving)** on its own. Check the target language, then translate.
 4. Read the check that follows the run (below).
