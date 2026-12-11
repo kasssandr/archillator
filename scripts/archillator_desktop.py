@@ -42,7 +42,7 @@ DEFAULT_CONFIG = {
     "hotkey": "ctrl+alt+c",
     "target_lang": "de",
     "style": "academic",
-    "model": "gemini-2.5-flash",
+    "model": "gemini-3.5-flash-lite",
     "auto_copy": False,
 }
 
@@ -130,13 +130,17 @@ def translate_with_gemini(text: str, config: dict) -> str:
     if not api_key:
         raise ValueError("Kein API-Key konfiguriert. Bitte in den Einstellungen hinterlegen.")
 
-    model = config.get("model", "gemini-2.5-flash")
+    model = config.get("model", "gemini-3.5-flash-lite")
     prompt = get_translation_prompt(text, config["target_lang"], config["style"])
 
     url = GEMINI_URL.format(model=model, api_key=api_key)
+    gen_config = {"temperature": 0.3, "maxOutputTokens": 8192}
+    if model.startswith("gemini-4-"):
+        gen_config["maxOutputTokens"] = 16384
+        gen_config["thinkingConfig"] = {"thinkingLevel": "LOW"}
     payload = {
         "contents": [{"parts": [{"text": prompt}]}],
-        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 8192},
+        "generationConfig": gen_config,
     }
 
     resp = requests.post(url, json=payload, timeout=30)
@@ -144,7 +148,9 @@ def translate_with_gemini(text: str, config: dict) -> str:
     data = resp.json()
 
     try:
-        return data["candidates"][0]["content"]["parts"][0]["text"].strip()
+        parts = data["candidates"][0]["content"]["parts"]
+        part = next((p for p in parts if not p.get("thought") and p.get("text")), parts[0])
+        return part["text"].strip()
     except (KeyError, IndexError) as e:
         raise RuntimeError(f"Unerwartete API-Antwort: {data}") from e
 
@@ -198,7 +204,7 @@ class SettingsDialog(tk.Toplevel):
         style_cb.grid(row=3, column=1, sticky="w", **pad)
 
         tk.Label(self, text="Modell:").grid(row=4, column=0, sticky="w", **pad)
-        self.model_var = tk.StringVar(value=self.config_data.get("model", "gemini-2.5-flash"))
+        self.model_var = tk.StringVar(value=self.config_data.get("model", "gemini-3.5-flash-lite"))
         tk.Entry(self, textvariable=self.model_var, width=25).grid(row=4, column=1, sticky="w", **pad)
 
         self.autocopy_var = tk.BooleanVar(value=self.config_data.get("auto_copy", False))

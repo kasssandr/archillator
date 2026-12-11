@@ -190,9 +190,11 @@
                 <div class="w-64">
                     <label class="block text-sm font-medium text-gray-700 mb-1">Model</label>
                     <select id="geminiModel" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (fast, cheap)</option>
-                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (balanced)</option>
-                        <option value="gemini-4-argon">Gemini 4 Argon (best quality, paid only)</option>
+                        <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (fast, free tier)</option>
+                        <option value="gemini-3.8-flash">Gemini 3.8 Flash (balanced, free tier)</option>
+                        <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (best free tier)</option>
+                        <option value="gemini-4-neon">Gemini 4 Neon (strong, paid only)</option>
+                        <option value="gemini-4-carbon">Gemini 4 Carbon (best quality, paid only)</option>
                     </select>
                 </div>
             </div>
@@ -574,12 +576,14 @@ Works great for:
                 <strong>Ollama (local):</strong> Free •
                 <strong>GPT-6 Luna:</strong> ~$0.02 •
                 <strong>Claude Haiku 5.5:</strong> ~$0.02 •
-                <strong>Gemini 3.1 Flash-Lite:</strong> ~$0.04 •
+                <strong>Gemini 3.5 Flash-Lite:</strong> ~$0.07 •
                 <strong>Gemini 3.8 Flash:</strong> ~$0.11 •
                 <strong>GPT-6.1 Terra:</strong> ~$0.15 •
+                <strong>Gemini 4 Hydrogen:</strong> ~$0.23 •
                 <strong>GPT-6.1 Sol:</strong> ~$0.30 •
                 <strong>Claude Sonnet 5.5:</strong> ~$0.30 •
-                <strong>Gemini 4 Argon:</strong> ~$0.30 •
+                <strong>Gemini 4 Neon:</strong> ~$0.45 •
+                <strong>Gemini 4 Carbon:</strong> ~$0.60 •
                 <strong>Claude Opus 5.5:</strong> ~$0.60 •
                 <strong>GPT-6 Astra:</strong> ~$1.50
             </p>
@@ -1446,9 +1450,11 @@ ${text}`;
             // Rough cost estimates per 1M characters (input + output)
             const costs = {
                 // Gemini
-                'gemini-3.1-flash-lite': 0.22,
+                'gemini-3.5-flash-lite': 0.35,
                 'gemini-3.8-flash': 0.56,
-                'gemini-4-argon': 1.50,
+                'gemini-4-hydrogen': 1.13,
+                'gemini-4-neon': 2.25,
+                'gemini-4-carbon': 3.00,
                 // OpenAI
                 'gpt-6-luna': 0.08,
                 'gpt-6.1-terra': 0.75,
@@ -2255,6 +2261,26 @@ Text to translate:
 ${text}`;
         }
 
+        function geminiGenerationConfig(model, maxOutputTokens) {
+            const config = {
+                temperature: 0.3,
+                maxOutputTokens
+            };
+            // Gemini 4 models default to medium/high thinking; LOW keeps translations
+            // fast and affordable while giving maxOutputTokens headroom for thinking tokens.
+            if (model.startsWith('gemini-4-')) {
+                config.maxOutputTokens = maxOutputTokens + THINKING_HEADROOM;
+                config.thinkingConfig = { thinkingLevel: 'LOW' };
+            }
+            return config;
+        }
+
+        function geminiText(candidate) {
+            const parts = candidate.content?.parts || [];
+            const part = parts.find(p => !p.thought && p.text) || parts[0];
+            return part?.text || '';
+        }
+
         async function translateWithGemini(text, apiKey) {
             const model = document.getElementById('geminiModel').value;
             const prompt = getTranslationPrompt(text);
@@ -2266,10 +2292,7 @@ ${text}`;
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: {
-                            temperature: 0.3,
-                            maxOutputTokens: 8192
-                        }
+                        generationConfig: geminiGenerationConfig(model, 8192)
                     })
                 }
             );
@@ -2296,11 +2319,11 @@ ${text}`;
                 throw new Error(`Response blocked (${candidate.finishReason}). Safety: ${safetyRatings}`);
             }
             
-            if (!candidate.content?.parts?.[0]?.text) {
+            const result = geminiText(candidate);
+            if (!result) {
                 throw new Error(`Empty response. Finish reason: ${candidate.finishReason || 'unknown'}`);
             }
             
-            let result = candidate.content.parts[0].text;
             // Apply paragraph formatting based on user preference
             return applyParagraphSpacing(result);
         }
@@ -2360,10 +2383,7 @@ ${text}`;
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
                         contents: [{ parts: [{ text: prompt }] }],
-                        generationConfig: {
-                            temperature: 0.3,
-                            maxOutputTokens: 16384
-                        }
+                        generationConfig: geminiGenerationConfig(model, 16384)
                     })
                 }
             );
@@ -2386,11 +2406,11 @@ ${text}`;
                 throw new Error(`Response blocked (${candidate.finishReason})`);
             }
             
-            if (!candidate.content?.parts?.[0]?.text) {
+            const result = geminiText(candidate);
+            if (!result) {
                 throw new Error(`Empty response. Finish reason: ${candidate.finishReason || 'unknown'}`);
             }
             
-            let result = candidate.content.parts[0].text;
             return applyParagraphSpacing(result);
         }
 

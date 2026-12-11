@@ -61,11 +61,13 @@ One key, many models — including a rotating selection of free ones.
 **Caveat worth knowing:** free models are rate-limited (roughly 20 requests per minute) and many of them are *reasoning* models. On a long passage such a model can spend its entire output budget on internal thinking and return nothing at all. Archillator reports this clearly instead of crashing — the fix is to translate a shorter passage or switch models.
 
 ### Google Gemini
-- **Gemini 3.1 Flash-Lite** – Fast and cheap, recommended default (~$0.04 per 100k chars)
-- **Gemini 3.8 Flash** – Stronger, Google's recommended Flash model (~$0.11 per 100k chars; promotional price through 2026, doubles on 1 January 2027)
-- **Gemini 4 Argon** – Google's flagship, best quality (~$0.30 per 100k chars)
+- **Gemini 3.5 Flash-Lite** – Fast and cheap, recommended default (free tier available; ~$0.07 per 100k chars)
+- **Gemini 3.8 Flash** – Balanced Flash workhorse (free tier available; ~$0.11 per 100k chars; promotional price through 2026, doubles on 1 January 2027)
+- **Gemini 4 Hydrogen** – Best model with a free tier, fast Gemini 4 model (~$0.23 per 100k chars; runs at `LOW` thinking level)
+- **Gemini 4 Neon** – Strong frontier model, paid only (~$0.45 per 100k chars; runs at `LOW` thinking level)
+- **Gemini 4 Carbon** – Google's flagship, best quality, paid only (~$0.60 per 100k chars; replaces deprecated Gemini 4 Argon; runs at `LOW` thinking level)
 
-**Free tier:** since April 2026, only Flash and Flash-Lite still have a free tier — **Pro models and Gemini 4 Argon are paid-only.**
+**Free tier:** **Gemini 3.5 Flash-Lite**, **Gemini 3.8 Flash**, and **Gemini 4 Hydrogen** have a free tier — **Gemini 4 Neon and Gemini 4 Carbon are paid-only.**
 **Note:** Gemini's free tier may use your data for model training. For sensitive content, use the paid tier or another provider.
 
 ### OpenAI
@@ -87,10 +89,10 @@ One key, many models — including a rotating selection of free ones.
 |----------|---------------------|
 | Zero cost, full privacy | Ollama (local) |
 | Zero cost, no local GPU | OpenRouter (free models) |
-| Large documents, cost-sensitive | Gemini 3.1 Flash-Lite |
+| Large documents, cost-sensitive | Gemini 3.5 Flash-Lite |
 | Sensitive topics (gender, sexuality, politics) | Claude Sonnet 5.5 |
-| Best overall quality | Claude Opus 5.5 or GPT-6 Astra |
-| Fastest processing | Gemini 3.1 Flash-Lite |
+| Best overall quality | Claude Opus 5.5, Gemini 4 Carbon, or GPT-6 Astra |
+| Fastest processing | Gemini 3.5 Flash-Lite |
 
 **Note:** Gemini has strict content filters that may block academic texts on sensitive topics. Claude is significantly more tolerant of scholarly content.
 
@@ -259,7 +261,7 @@ For spelling and grammar correction without style changes – a DeepL Write alte
 
 ## Cost Estimates
 
-Approximate costs per 100,000 characters (input + output). Derived from the providers' token prices as of November 2026 — treat them as a rough order of magnitude, not a quote.
+Approximate costs per 100,000 characters (input + output). Derived from the providers' token prices as of December 2026 — treat them as a rough order of magnitude, not a quote.
 
 | Model | Cost |
 |-------|------|
@@ -267,20 +269,22 @@ Approximate costs per 100,000 characters (input + output). Derived from the prov
 | OpenRouter free models | **Free** (rate-limited) |
 | GPT-6 Luna | ~$0.02 |
 | Claude Haiku 5.5 | ~$0.02 |
-| Gemini 3.1 Flash-Lite | ~$0.04 |
+| Gemini 3.5 Flash-Lite | ~$0.07 |
 | Gemini 3.8 Flash | ~$0.11 |
 | GPT-6.1 Terra | ~$0.15 |
+| Gemini 4 Hydrogen | ~$0.23 |
 | GPT-6.1 Sol | ~$0.30 |
 | Claude Sonnet 5.5 | ~$0.30 |
-| Gemini 4 Argon | ~$0.30 |
+| Gemini 4 Neon | ~$0.45 |
+| Gemini 4 Carbon | ~$0.60 |
 | Claude Opus 5.5 | ~$0.60 |
 | GPT-6 Astra | ~$1.50 |
 
 A typical 300-page book (~500,000 characters) costs approximately:
 - Free with Ollama (local) or OpenRouter's free models
-- $0.20 with Gemini 3.1 Flash-Lite
+- $0.35 with Gemini 3.5 Flash-Lite
 - $1.50 with Claude Sonnet 5.5
-- $3.00 with Claude Opus 5.5
+- $3.00 with Gemini 4 Carbon or Claude Opus 5.5
 
 ## API Keys
 
