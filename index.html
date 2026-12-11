@@ -230,8 +230,8 @@
                     <select id="openaiModel" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500">
                         <option value="gpt-6-luna">GPT-6 Luna (fast, cheap)</option>
                         <option value="gpt-6.1-terra">GPT-6.1 Terra (balanced)</option>
-                        <option value="gpt-6.1-sol">GPT-6.1 Sol (strong)</option>
-                        <option value="gpt-6-astra">GPT-6 Astra (best quality)</option>
+                        <option value="gpt-6.2-sol">GPT-6.2 Sol (strong)</option>
+                        <option value="gpt-6.2-astra">GPT-6.2 Astra (best quality)</option>
                     </select>
                 </div>
             </div>
@@ -251,7 +251,10 @@
                         <option value="openrouter/free">Auto — best available free model</option>
                         <option value="nvidia/nemotron-3-ultra-550b-a55b:free">Nemotron 3 Ultra 550B (free)</option>
                         <option value="google/gemma-4-31b-it:free">Gemma 4 31B (free)</option>
+                        <option value="meta/muse-ember-1.1:free">Meta Muse Ember 1.1 (free)</option>
                         <option value="google/gemini-3.8-flash">Gemini 3.8 Flash (paid)</option>
+                        <option value="google/gemini-4-hydrogen">Gemini 4 Hydrogen (paid)</option>
+                        <option value="google/gemini-4-neon">Gemini 4 Neon (paid)</option>
                     </select>
                 </div>
             </div>
@@ -580,12 +583,12 @@ Works great for:
                 <strong>Gemini 3.8 Flash:</strong> ~$0.11 •
                 <strong>GPT-6.1 Terra:</strong> ~$0.15 •
                 <strong>Gemini 4 Hydrogen:</strong> ~$0.23 •
-                <strong>GPT-6.1 Sol:</strong> ~$0.30 •
+                <strong>GPT-6.2 Sol:</strong> ~$0.30 •
                 <strong>Claude Sonnet 5.5:</strong> ~$0.30 •
                 <strong>Gemini 4 Neon:</strong> ~$0.45 •
                 <strong>Gemini 4 Carbon:</strong> ~$0.60 •
                 <strong>Claude Opus 5.5:</strong> ~$0.60 •
-                <strong>GPT-6 Astra:</strong> ~$1.50
+                <strong>GPT-6.2 Astra:</strong> ~$1.20
             </p>
         </div>
 
@@ -1062,7 +1065,7 @@ ${text}`;
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             contents: [{ parts: [{ text: prompt }] }],
-                            generationConfig: { temperature: 0.1, maxOutputTokens: 8192 }
+                            generationConfig: geminiGenerationConfig(model, 8192, 0.1)
                         })
                     }
                 );
@@ -1071,10 +1074,11 @@ ${text}`;
                     throw new Error(error.error?.message || `API Error: ${response.status}`);
                 }
                 const data = await response.json();
-                if (!data.candidates?.[0]?.content?.parts?.[0]?.text) {
+                const text = data.candidates?.[0] ? geminiText(data.candidates[0]) : '';
+                if (!text) {
                     throw new Error('Empty response');
                 }
-                return data.candidates[0].content.parts[0].text.trim();
+                return text.trim();
                 
             } else if (currentProvider === 'openai') {
                 const model = document.getElementById('openaiModel').value;
@@ -1434,7 +1438,7 @@ ${text}`;
             if (currentProvider === 'openrouter') {
                 const orModel = document.getElementById('openrouterModel').value;
                 document.getElementById('costText').textContent =
-                    orModel.endsWith(':free') ? 'Free (rate-limited model)' : 'Varies by model (see openrouter.ai)';
+                    (orModel === 'openrouter/free' || orModel.endsWith(':free')) ? 'Free (rate-limited model)' : 'Varies by model (see openrouter.ai)';
                 return;
             }
 
@@ -1458,8 +1462,8 @@ ${text}`;
                 // OpenAI
                 'gpt-6-luna': 0.08,
                 'gpt-6.1-terra': 0.75,
-                'gpt-6.1-sol': 1.50,
-                'gpt-6-astra': 7.50,
+                'gpt-6.2-sol': 1.50,
+                'gpt-6.2-astra': 6.00,
                 // Claude
                 'claude-haiku-5-5': 0.08,
                 'claude-sonnet-5-5': 1.50,
@@ -2261,9 +2265,9 @@ Text to translate:
 ${text}`;
         }
 
-        function geminiGenerationConfig(model, maxOutputTokens) {
+        function geminiGenerationConfig(model, maxOutputTokens, temperature = 0.3) {
             const config = {
-                temperature: 0.3,
+                temperature,
                 maxOutputTokens
             };
             // Gemini 4 models default to medium/high thinking; LOW keeps translations
