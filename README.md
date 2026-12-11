@@ -55,8 +55,8 @@ Run open-source models entirely on your own machine — no API key, no costs, no
 One key, many models — including a rotating selection of free ones.
 
 - **Auto — best available free model** (`openrouter/free`) – Lets OpenRouter pick from whatever is currently free. Survives the constant churn in the free line-up.
-- **Nemotron 3 Ultra 550B** (free) and **Gemma 4 31B** (free)
-- **Gemini 3.8 Flash** (paid) – if you want quality through the same key
+- **Nemotron 3 Ultra 550B** (free), **Gemma 4 31B** (free), and **Meta Muse Ember 1.1** (free)
+- **Gemini 3.8 Flash**, **Gemini 4 Hydrogen**, and **Gemini 4 Neon** (paid) – if you want higher quality through the same key
 
 **Caveat worth knowing:** free models are rate-limited (roughly 20 requests per minute) and many of them are *reasoning* models. On a long passage such a model can spend its entire output budget on internal thinking and return nothing at all. Archillator reports this clearly instead of crashing — the fix is to translate a shorter passage or switch models.
 
@@ -73,8 +73,8 @@ One key, many models — including a rotating selection of free ones.
 ### OpenAI
 - **GPT-6 Luna** – Fast and very cheap (~$0.02 per 100k chars)
 - **GPT-6.1 Terra** – Balanced, OpenAI pitches it for natural writing (~$0.15 per 100k chars)
-- **GPT-6.1 Sol** – Strong, close to Astra (~$0.30 per 100k chars)
-- **GPT-6 Astra** – Current flagship, best quality (~$1.50 per 100k chars)
+- **GPT-6.2 Sol** – Strong, close to Astra (~$0.30 per 100k chars)
+- **GPT-6.2 Astra** – Current flagship, best quality (~$1.20 per 100k chars)
 
 **Note:** OpenAI has no free tier — an OpenAI key without credit on the account returns "You exceeded your current quota" on every request.
 
@@ -91,7 +91,7 @@ One key, many models — including a rotating selection of free ones.
 | Zero cost, no local GPU | OpenRouter (free models) |
 | Large documents, cost-sensitive | Gemini 3.5 Flash-Lite |
 | Sensitive topics (gender, sexuality, politics) | Claude Sonnet 5.5 |
-| Best overall quality | Claude Opus 5.5, Gemini 4 Carbon, or GPT-6 Astra |
+| Best overall quality | Claude Opus 5.5, Gemini 4 Carbon, or GPT-6.2 Astra |
 | Fastest processing | Gemini 3.5 Flash-Lite |
 
 **Note:** Gemini has strict content filters that may block academic texts on sensitive topics. Claude is significantly more tolerant of scholarly content.
@@ -273,12 +273,12 @@ Approximate costs per 100,000 characters (input + output). Derived from the prov
 | Gemini 3.8 Flash | ~$0.11 |
 | GPT-6.1 Terra | ~$0.15 |
 | Gemini 4 Hydrogen | ~$0.23 |
-| GPT-6.1 Sol | ~$0.30 |
+| GPT-6.2 Sol | ~$0.30 |
 | Claude Sonnet 5.5 | ~$0.30 |
 | Gemini 4 Neon | ~$0.45 |
 | Gemini 4 Carbon | ~$0.60 |
 | Claude Opus 5.5 | ~$0.60 |
-| GPT-6 Astra | ~$1.50 |
+| GPT-6.2 Astra | ~$1.20 |
 
 A typical 300-page book (~500,000 characters) costs approximately:
 - Free with Ollama (local) or OpenRouter's free models
